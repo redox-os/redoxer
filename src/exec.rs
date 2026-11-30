@@ -1,5 +1,5 @@
 use anyhow::{bail, Context};
-use std::collections::{HashMap, HashSet};
+use std::collections::{hash_map, HashMap, HashSet};
 use std::os::fd::AsRawFd;
 use std::path::{Path, PathBuf};
 use std::process::{self, Command, Stdio};
@@ -595,11 +595,16 @@ impl RedoxerExecConfig {
                 }
                 _ => bail!("{argname} can be 'directory' or 'directory:path'"),
             };
-            if map.insert(sysroot[1..].to_string(), dir).is_some() {
-                bail!(
+            let entry = map.entry(sysroot[1..].to_string());
+            match entry {
+                hash_map::Entry::Occupied(occupied_entry) if *occupied_entry.get() != dir => bail!(
                     "path {:?} on {argname} with format 'directory:path' must be unique",
                     sysroot
-                );
+                ),
+                hash_map::Entry::Occupied(_) => {}
+                hash_map::Entry::Vacant(vacant_entry) => {
+                    vacant_entry.insert(dir);
+                }
             }
 
             Ok(())
