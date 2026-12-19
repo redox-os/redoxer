@@ -59,8 +59,6 @@ schemes = [
   "event",
   "memory",
   "pipe",
-  "serio",
-  "irq",
   "time",
   "sys",
   # Base schemes
@@ -81,9 +79,9 @@ schemes = [
   # File schemes
   "file",
   # Display schemes
-  "display.vesa",
   "display*",
   # Other schemes
+  "proc",
   "pty",
   "sudo",
   "audio",
@@ -264,30 +262,6 @@ recursive_chown = false
 postinstall = false
 
 [[files]]
-path = "/ui"
-data = "usr/share/ui"
-symlink = true
-directory = false
-recursive_chown = false
-postinstall = false
-
-[[files]]
-path = "/usr/share/ui/fonts"
-data = "/usr/share/fonts"
-symlink = true
-directory = false
-recursive_chown = false
-postinstall = false
-
-[[files]]
-path = "/usr/share/ui/icons"
-data = "/usr/share/icons"
-symlink = true
-directory = false
-recursive_chown = false
-postinstall = false
-
-[[files]]
 path = "/var"
 data = ""
 symlink = false
@@ -298,6 +272,15 @@ postinstall = false
 
 [[files]]
 path = "/var/cache"
+data = ""
+symlink = false
+directory = true
+mode = 493
+recursive_chown = false
+postinstall = false
+
+[[files]]
+path = "/var/empty"
 data = ""
 symlink = false
 directory = true
@@ -388,6 +371,7 @@ echo "## preparing environment ##"
 export GROUPS=0
 export HOME=/root
 export HOST=redox
+export LD_DEBUG=symbols
 export SHELL=/bin/sh
 export UID=0
 export USER=root
@@ -414,6 +398,13 @@ symlink = false
 directory = false
 recursive_chown = false
 postinstall = false
+
+[users.nobody]
+password = ""
+uid = 65534
+gid = 65534
+home = "/nonexistent"
+shell = "/usr/bin/false"
 
 [users.root]
 password = "password"
